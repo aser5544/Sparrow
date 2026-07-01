@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval'; img-src * data: blob:; media-src * blob:; connect-src *;">
+  <title>Sparrow</title>
+  <link rel="icon" type="image/png" href="../assets/logo.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="loading-screen">
+    <div class="loading-logo">
+      <img src="../assets/logo.png" width="40" height="40" alt="Sparrow">
+    </div>
+    <div class="loading-text" id="loading-text">正在启动</div>
+    <div class="loading-bar-track">
+      <div class="loading-bar-fill" id="loading-bar"></div>
+    </div>
+    <div class="loading-steps">
+      <div class="loading-step" data-step="1">启动服务</div>
+      <div class="loading-step" data-step="2">后端连接</div>
+      <div class="loading-step" data-step="3">加载模型</div>
+      <div class="loading-step" data-step="4">就绪</div>
+    </div>
+    <div id="loading-log" class="loading-log">
+      <div class="log-header">
+        <span class="log-title">终端日志</span>
+        <span class="log-badge" id="log-badge-loading">0</span>
+        <span class="log-tool-btn" onclick="clearLog('loading')" title="清空">清空</span>
+        <span class="log-tool-btn" onclick="copyLog('loading')" title="复制">复制</span>
+      </div>
+      <div class="log-body">
+        <div id="log-content-loading" class="log-content"></div>
+      </div>
+    </div>
+  </div>
+  <div id="app" style="display:none">
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <img src="../assets/logo.png" width="28" height="28" alt="Sparrow">
+          <span>Sparrow</span>
+        </div>
+      </div>
+      <nav id="nav-menu">
+        <div class="nav-item active" data-page="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          <span>主页</span>
+        </div>
+        <div class="nav-item" data-page="rooms">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7-5-7 5M3 7v10l7 5M21 7v10l-7 5"/><path d="M9 12h6"/><path d="M12 9v6"/></svg>
+          <span>直播间列表</span>
+        </div>
+        <div class="nav-item" data-page="videos">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+          <span>视频解析</span>
+        </div>
+        <div class="nav-item" data-page="recordings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>录制文件</span>
+        </div>
+        <div class="nav-item" data-page="subtitle-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="14" y2="14"/></svg>
+          <span>字幕搜索</span>
+        </div>
+        <div class="nav-item" data-page="summaries">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <span>AI总结</span>
+        </div>
+        <div class="nav-item" data-page="storage">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          <span>用量分析</span>
+        </div>
+        <div class="nav-item" data-page="settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          <span>设置</span>
+        </div>
+        <div class="nav-item" data-page="about">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>关于</span>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="theme-toggle" id="theme-toggle" title="切换深色模式">
+          <svg class="theme-icon-light" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="theme-icon-dark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </div>
+      </div>
+    </aside>
+    <div id="main-area">
+      <main id="main-content">
+        <div id="page-container">
+          <div id="page-dashboard" class="page active"></div>
+          <div id="page-rooms" class="page"></div>
+          <div id="page-videos" class="page"></div>
+          <div id="page-subtitle-search" class="page"></div>
+          <div id="page-storage" class="page"></div>
+          <div id="page-summaries" class="page"></div>
+          <div id="page-recordings" class="page"></div>
+          <div id="page-settings" class="page"></div>
+          <div id="page-about" class="page"></div>
+        </div>
+      </main>
+      <div id="log-panel">
+        <div class="log-header">
+          <span class="log-title">终端日志</span>
+          <span class="log-badge" id="log-badge"></span>
+            <span class="log-tool-btn" onclick="event.stopPropagation();clearLog('main')" title="清空">清空</span>
+          <span class="log-tool-btn" onclick="event.stopPropagation();copyLog('main')" title="复制">复制</span>
+          <span class="log-toggle" id="log-toggle" onclick="toggleLog()">▼</span>
+        </div>
+        <div id="log-body" class="log-body">
+          <div id="log-content" class="log-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="js/hls.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/ws.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/rooms.js"></script>
+  <script src="js/recordings.js"></script>
+  <script src="js/videos.js"></script>
+  <script src="js/subtitle_search.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/summaries.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/about.js"></script>
+  <script src="js/log.js"></script>
+  <script src="js/app.js"></script>
+  <!-- 视频预览弹窗 -->
+  <div id="video-preview-overlay" class="preview-overlay" style="display:none" onclick="closeVideoPreview(event)">
+    <div class="preview-modal" onclick="event.stopPropagation()">
+      <div class="preview-modal-header">
+        <span id="video-preview-title">视频播放</span>
+        <div class="preview-controls">
+          <button id="subtitle-toggle-btn" class="btn btn-sm btn-ghost" style="display:none" onclick="toggleSubtitle()">字幕</button>
+          <select class="preview-speed-select video-speed-select" title="播放速度">
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+          </select>
+          <button class="preview-btn preview-btn-ab video-ab-btn" title="A-B 循环 (按 L 设置 A 点，再按设置 B 点)">AB</button>
+          <button class="preview-close-btn" onclick="closeVideoPreview()">&times;</button>
+        </div>
+      </div>
+      <div class="preview-video-wrap" style="position:relative">
+        <video id="video-preview-player" controls autoplay style="width:100%;max-height:70vh;display:block"></video>
+        <div id="subtitle-display" class="subtitle-display" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+  <!-- 预览弹窗 -->
+  <div id="preview-overlay" class="preview-overlay" style="display:none" onclick="closePreview(event)">
+    <div class="preview-modal" onclick="event.stopPropagation()">
+      <div class="preview-modal-header">
+        <span id="preview-title">直播预览</span>
+        <div class="preview-controls">
+          <select id="preview-speed" class="preview-speed-select" title="播放速度">
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+          </select>
+          <button class="preview-btn preview-btn-ab" id="preview-btn-ab" title="A-B 循环 (按 L 设置 A 点，再按设置 B 点)" onclick="toggleABLoop()">AB</button>
+          <button class="preview-close-btn" onclick="closePreview()">&times;</button>
+        </div>
+      </div>
+      <div class="preview-video-wrap">
+        <video id="preview-video" playsinline></video>
+        <div id="preview-subtitle" class="preview-subtitle" style="display:none">等待字幕...</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

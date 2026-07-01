@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Electron
+frontend/node_modules/
+frontend/.electron/
+dist/
+*.exe
+
+# 运行数据
+data/
+output/
+logs/
+*.log
+
+# 模型缓存
+models/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store

@@ -1,0 +1,15 @@
+auto_convert: true
+check_interval: 180
+database_path: data/records.db
+default_room_id: ''
+delete_source: true
+force_https: true
+host: 127.0.0.1
+log_level: INFO
+port: 0
+quality: origin
+save_path: output
+segment_duration: 3600
+segment_enabled: false
+subtitle_enabled: true
+video_format: ts

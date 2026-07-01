@@ -1,0 +1,52 @@
+{
+  "name": "douyin-live-recorder",
+  "version": "1.0.0",
+  "description": "Sparrow - 抖音直播录制工具",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "com.douyin.live-recorder",
+    "productName": "Sparrow",
+    "directories": {
+      "output": "../dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "assets/**/*",
+      "locales/**/*",
+      "../backend/**/*",
+      "../config/**/*",
+      "../requirements.txt"
+    ],
+    "extraResources": [
+      {
+        "from": "../models",
+        "to": "models",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^25.0.0",
+    "hls.js": "^1.6.16"
+  }
+}
